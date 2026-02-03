@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lecturer Dashboard – UniAlert</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    :root {
+      --primary:    #1e40af;
+      --primary-d:  #1e3a8a;
+      --success:    #16a34a;
+      --warning:    #d97706;
+      --danger:     #dc2626;
+      --light:      #f8fafc;
+      --gray:       #64748b;
+      --gray-l:     #e2e8f0;
+      --dark:       #0f172a;
+      --card-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: var(--primary-d);
+      color: white;
+      padding: 1.8rem 1.4rem;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 2.2rem;
+      font-size: 1.7rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 0.9rem 1.1rem;
+      margin: 0.5rem 0;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sidebar button:hover,
+    .sidebar button.active {
+      background: rgba(255,255,255,0.22);
+      transform: translateX(3px);
+    }
+
+    .sidebar .logout {
+      background: #991b1b;
+      margin-top: 3rem;
+    }
+
+    .main {
+      flex: 1;
+      padding: 2.5rem 3rem;
+      overflow-y: auto;
+    }
+
+    h1.page-title {
+      color: var(--primary-d);
+      margin-bottom: 1.8rem;
+      font-size: 1.9rem;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* ── Create Form ── */
+    #create-form {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+      padding: 2rem;
+      max-width: 600px;
+    }
+
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--gray-l);
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,64,175,0.15);
+    }
+
+    button[type="submit"] {
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button[type="submit"]:hover {
+      background: #1e3a8a;
+    }
+
+    /* ── Announcements List ── */
+    .announcement-grid {
+      display: grid;
+      gap: 1.3rem;
+    }
+
+    .announcement-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+      padding: 1.5rem;
+      border-left: 5px solid var(--primary);
+      transition: transform 0.15s;
+    }
+
+    .announcement-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .type-badge {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    .type-test        { background: #7c3aed; }
+    .type-presentation { background: #0891b2; }
+    .type-lecture     { background: var(--primary); }
+
+    .meta {
+      color: var(--gray);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .meta strong { color: #1e293b; }
+
+    .view-responses-btn {
+      margin-top: 1.2rem;
+      padding: 0.6rem 1.4rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .view-responses-btn:hover {
+      background: var(--primary-d);
+    }
+
+    /* ── Responses Table ── */
+    .responses-container {
+      margin-top: 1.4rem;
+      border: 1px solid var(--gray-l);
+      border-radius: 8px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .responses-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .responses-table th,
+    .responses-table td {
+      padding: 0.9rem 1.2rem;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-l);
+    }
+
+    .responses-table th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .status-cell {
+      font-weight: 500;
+    }
+
+    .status-attended { color: var(--success); }
+    .status-missed    { color: var(--danger);   }
+    .status-pending   { color: var(--warning);  }
+
+    .special-request {
+      color: #d97706;
+      font-weight: 500;
+    }
+
+    @media (max-width: 1024px) {
+      .main { padding: 1.8rem 2rem; }
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>UniAlert</h2>
+  <button class="active" onclick="showSection('create')">Create Announcement</button>
+  <button onclick="showSection('view')">My Announcements</button>
+  <button class="logout" onclick="logout()">
+    <i class="fas fa-sign-out-alt"></i> Logout
+  </button>
+</div>
+
+<div class="main">
+
+  <h1 class="page-title">Lecturer Dashboard</h1>
+
+  <!-- ── Create Announcement ── -->
+  <div id="create" class="section active">
+    <div id="create-form">
+      <h2>Create New Announcement</h2>
+      <form id="announcementForm">
+        <div class="form-group">
+          <label for="type">Type</label>
+          <input list="type-list" id="type" placeholder="test / presentation / lecture" required>
+          <datalist id="type-list">
+            <option value="test">
+            <option value="presentation">
+            <option value="lecture">
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="topic">Topic / Title</label>
+          <input type="text" id="topic" placeholder="e.g. Midterm Test – Database Systems" required>
+        </div>
+
+        <div class="form-group">
+          <label for="venue">Venue / Room</label>
+          <input type="text" id="venue" placeholder="e.g. LT-12 or Zoom link" required>
+        </div>
+
+        <div class="form-group">
+          <label for="time">Date & Time</label>
+          <input type="datetime-local" id="time" required>
+        </div>
+
+        <div class="form-group">
+          <label for="marks">Marks (optional)</label>
+          <input type="number" id="marks" placeholder="e.g. 30" min="0">
+        </div>
+
+        <button type="submit">Post Announcement</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── View My Announcements + Responses ── -->
+  <div id="view" class="section">
+    <h2>My Announcements</h2>
+    <div class="announcement-grid" id="announcementList"></div>
+  </div>
+
+</div>
+
+<script>
+const API_BASE = "http://localhost:5000/api";
+const token = localStorage.getItem("token");
+
+if (!token) {
+  window.location.href = "../auth/login.html";
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "../auth/login.html";
+}
+
+function showSection(sectionId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+
+  document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.sidebar button[onclick="showSection('${sectionId}')"]`)?.classList.add('active');
+
+  if (sectionId === 'view') loadAnnouncements();
+}
+
+// ── Create Announcement ──
+document.getElementById("announcementForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const payload = {
+    type:  document.getElementById("type").value.trim(),
+    topic: document.getElementById("topic").value.trim(),
+    venue: document.getElementById("venue").value.trim(),
+    time:  document.getElementById("time").value,
+    marks: document.getElementById("marks").value || null
+  };
+
+  try {
+    const res = await fetch(API_BASE + "/announcements", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error(await res.text());
+    alert("Announcement posted successfully!");
+    document.getElementById("announcementForm").reset();
+  } catch (err) {
+    console.error(err);
+    alert("Error: " + err.message);
+  }
+});
+
+// ── Load My Announcements ──
+async function loadAnnouncements() {
+  try {
+    const res = await fetch(API_BASE + "/announcements/my", {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+
+    if (!res.ok) throw new Error("Failed to fetch announcements");
+    const data = await res.json();
+
+    const container = document.getElementById("announcementList");
+    container.innerHTML = data.length === 0
+      ? "<p style='color:#64748b;text-align:center;padding:3rem;'>You have no announcements yet.</p>"
+      : "";
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "announcement-card";
+
+      const typeClass = `type-${item.type.toLowerCase()}`;
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="type-badge ${typeClass}">${item.type.toUpperCase()}</div>
+          <small>${new Date(item.created_at).toLocaleDateString()}</small>
+        </div>
+
+        <h3>${item.topic}</h3>
+
+        <div class="meta">
+          <strong>Venue:</strong> ${item.venue}<br>
+          <strong>Time:</strong> ${new Date(item.time).toLocaleString('en-GB')}<br>
+          <strong>Marks:</strong> ${item.marks || "—"}
+        </div>
+
+        <button class="view-responses-btn" onclick="toggleResponses(${item.id}, this)">
+          <i class="fas fa-users"></i> View Student Responses
+        </button>
+
+        <div class="responses-container" id="responses-${item.id}">
+          <table class="responses-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Reg. No</th>
+                <th>Status</th>
+                <th>Special Request</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+  } catch (err) {
+    console.error(err);
+    alert("Could not load announcements");
+  }
+}
+
+async function toggleResponses(id, btn) {
+  const container = document.getElementById(`responses-${id}`);
+  const tbody = container.querySelector("tbody");
+
+  if (container.style.display === "block") {
+    container.style.display = "none";
+    btn.textContent = "View Student Responses";
+    return;
+  }
+
+  try {
+    const res = await fetch(API_BASE + `/announcements/${id}/responses`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+
+    if (!res.ok) throw new Error("Failed to load responses");
+    const data = await res.json();
+
+    tbody.innerHTML = "";
+
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:2rem;color:#64748b;">No responses yet</td></tr>`;
+    } else {
+      data.forEach(r => {
+        const row = document.createElement("tr");
+        const statusClass = r.status ? `status-${r.status}` : "status-pending";
+
+        row.innerHTML = `
+          <td>${r.name}</td>
+          <td>${r.reg_number}</td>
+          <td class="status-cell ${statusClass}">${r.status || "pending"}</td>
+          <td>
+            ${r.special_requested
+              ? `<span class="special-request">Yes – ${r.request_reason || "?"}</span>`
+              : "—"}
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    container.style.display = "block";
+    btn.textContent = "Hide Responses";
+  } catch (err) {
+    console.error(err);
+    alert("Error loading responses");
+  }
+}
+
+// Initial load if needed
+if (document.getElementById("view").classList.contains("active")) {
+  loadAnnouncements();
+}
+</script>
+</body>
+</html>

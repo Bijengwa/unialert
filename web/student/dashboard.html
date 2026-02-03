@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard – UniAlert</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    :root {
+      --primary:     #1e40af;
+      --primary-d:   #1e3a8a;
+      --success:     #16a34a;
+      --danger:      #dc2626;
+      --warning:     #d97706;
+      --light:       #f1f5f9;
+      --gray:        #64748b;
+      --gray-l:      #e2e8f0;
+      --dark:        #0f172a;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: var(--primary-d);
+      color: white;
+      padding: 1.8rem 1.4rem;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 2.4rem;
+      font-size: 1.75rem;
+      letter-spacing: 0.4px;
+    }
+
+    .sidebar button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 0.95rem 1.2rem;
+      margin: 0.5rem 0;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1.02rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sidebar button:hover,
+    .sidebar button.active {
+      background: rgba(255,255,255,0.3);
+      transform: translateX(4px);
+    }
+
+    .sidebar .logout {
+      background: #991b1b;
+      margin-top: 4rem;
+    }
+
+    .main {
+      flex: 1;
+      padding: 2.4rem 3rem;
+      overflow-y: auto;
+    }
+
+    h1.page-title {
+      color: var(--primary-d);
+      margin-bottom: 1.8rem;
+      font-size: 2rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1.4rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid var(--gray-l);
+    }
+
+    .tab-btn {
+      padding: 0.7rem 1.6rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--gray);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1.05rem;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .announcement-grid {
+      display: grid;
+      gap: 1.4rem;
+    }
+
+    .announcement-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      padding: 1.7rem;
+      border-left: 5px solid var(--primary);
+      transition: transform 0.15s;
+    }
+
+    .announcement-card:hover { transform: translateY(-3px); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .type-badge {
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    .type-test        { background: #7c3aed; }
+    .type-presentation{ background: #0891b2; }
+    .type-lecture     { background: var(--primary); }
+
+    .status-badge {
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .status-pending   { background: #fef3c7; color: #92400e; }
+    .status-attended  { background: #dcfce7; color: #166534; }
+    .status-missed    { background: #fee2e2; color: #991b1b; }
+
+    .meta {
+      color: var(--gray);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      margin-bottom: 1.4rem;
+    }
+
+    .meta strong { color: #1e293b; }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.7rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+      color: white;
+      font-size: 0.98rem;
+    }
+
+    .btn-attend  { background: var(--success); }
+    .btn-miss    { background: var(--danger);  }
+    .btn-request { background: var(--warning); }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .request-form {
+      margin-top: 1.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--gray-l);
+      display: none;
+    }
+
+    .request-form.show { display: block; }
+
+    .request-form textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .special-note {
+      margin-top: 1.3rem;
+      padding: 1rem;
+      background: #fffbeb;
+      border-radius: 8px;
+      border-left: 4px solid var(--warning);
+      font-size: 0.95rem;
+    }
+
+    .loading, .empty {
+      text-align: center;
+      color: var(--gray);
+      padding: 5rem 1rem;
+      font-size: 1.15rem;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; padding: 1.4rem; }
+      .main { padding: 1.8rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>UniAlert</h2>
+  <button class="active" data-tab="announcements"><i class="fas fa-bullhorn"></i> Announcements</button>
+  <button data-tab="responses"><i class="fas fa-list-check"></i> My Responses</button>
+  <button class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+</div>
+
+<div class="main">
+  <h1 class="page-title">Student Dashboard</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="announcements">Available Announcements</button>
+    <button class="tab-btn" data-tab="responses">My Responses</button>
+  </div>
+
+  <div id="announcements" class="tab-content">
+    <div class="announcement-grid" id="announcementList">
+      <div class="loading">Loading available announcements...</div>
+    </div>
+  </div>
+
+  <div id="responses" class="tab-content" style="display:none;">
+    <div class="announcement-grid" id="myResponsesList">
+      <div class="loading">Loading your response history...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "http://localhost:5000/api";
+const token = localStorage.getItem("token");
+
+if (!token) window.location.href = "../auth/login.html";
+
+// ── Helpers ─────────────────────────────────────────────
+function logout() {
+  localStorage.clear();
+  window.location.href = "../auth/login.html";
+}
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function showTab(tab) {
+  $$('.tab-content').forEach(el => el.style.display = 'none');
+  $(`#${tab}`).style.display = 'block';
+
+  $$('.tab-btn, .sidebar button').forEach(b => b.classList.remove('active'));
+  $$(`[data-tab="${tab}"]`).forEach(b => b.classList.add('active'));
+
+  if (tab === 'announcements') loadAnnouncements();
+  if (tab === 'responses')     loadMyResponses();
+}
+
+async function apiCall(endpoint, opts = {}) {
+  const res = await fetch(API_BASE + endpoint, {
+    ...opts,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+      ...opts.headers
+    }
+  });
+
+  if (!res.ok) {
+    let err;
+    try { err = await res.json(); } catch {}
+    throw new Error(err?.message || `Request failed (${res.status})`);
+  }
+
+  return res.json();
+}
+
+// ── Data Loading ────────────────────────────────────────
+async function loadAnnouncements() {
+  const cont = $('#announcementList');
+  cont.innerHTML = '<div class="loading">Loading available announcements...</div>';
+
+  try {
+    const data = await apiCall("/announcements/student");
+    renderAnnouncements(data, cont, false);
+  } catch (err) {
+    console.error(err);
+    cont.innerHTML = `<div class="loading" style="color:var(--danger)">Failed to load announcements</div>`;
+  }
+}
+
+async function loadMyResponses() {
+  const cont = $('#myResponsesList');
+  cont.innerHTML = '<div class="loading">Loading your response history...</div>';
+
+  try {
+    const data = await apiCall("/announcements/student/my-responses");
+
+    if (!data?.length) {
+      cont.innerHTML = '<div class="empty">You haven\'t responded to any announcements yet.</div>';
+      return;
+    }
+
+    renderAnnouncements(data, cont, true);
+  } catch (err) {
+    console.error(err);
+    cont.innerHTML = `<div class="loading" style="color:var(--danger)">Could not load your responses</div>`;
+  }
+}
+
+// ── Rendering ───────────────────────────────────────────
+function renderAnnouncements(items, container, readOnly = false) {
+  container.innerHTML = "";
+
+  if (!items?.length) {
+    container.innerHTML = '<div class="empty">No items to show</div>';
+    return;
+  }
+
+  items.forEach(item => {
+    const hasResponse = !!item.status && item.status !== 'pending';
+    const status      = item.status || 'pending';
+    const statusCls   = `status-${status}`;
+    const typeCls     = `type-${item.type.toLowerCase()}`;
+
+    let specialInfo = '';
+    if (item.special_requested) {
+      specialInfo = `
+        <div class="special-note">
+          <strong>Special assessment requested</strong><br>
+          Reason: ${item.request_reason || '—'}
+        </div>`;
+    }
+
+    const actions = !readOnly && !hasResponse ? `
+      <div class="actions">
+        <button class="btn btn-attend" onclick="respond(${item.id}, 'attended')">
+          <i class="fas fa-check"></i> I will attend
+        </button>
+        <button class="btn btn-miss" onclick="showReasonForm(${item.id})">
+          <i class="fas fa-times"></i> I cannot attend
+        </button>
+      </div>
+
+      <div id="reason-form-${item.id}" class="request-form">
+        <textarea id="reason-text-${item.id}" placeholder="Explain why you cannot attend (required for special consideration)..." required></textarea>
+        <button class="btn btn-request" onclick="submitSpecial(${item.id})">Submit Request</button>
+      </div>
+    ` : '';
+
+    const respondedTime = item.responded_at
+      ? `<br><strong>Responded:</strong> ${new Date(item.responded_at).toLocaleString('en-GB')}`
+      : '';
+
+    container.innerHTML += `
+      <div class="announcement-card">
+        <div class="card-header">
+          <div class="type-badge ${typeCls}">${item.type.toUpperCase()}</div>
+          <div class="status-badge ${statusCls}">${status.toUpperCase()}</div>
+        </div>
+
+        <h3>${item.topic}</h3>
+
+        <div class="meta">
+          <strong>Lecturer:</strong> ${item.lecturer_name || '—'}<br>
+          <strong>Venue:</strong> ${item.venue}<br>
+          <strong>Date & Time:</strong> ${new Date(item.time).toLocaleString('en-GB')}<br>
+          <strong>Marks:</strong> ${item.marks ?? 'N/A'}
+          ${respondedTime}
+        </div>
+
+        ${actions}
+        ${specialInfo}
+      </div>
+    `;
+  });
+}
+
+// ── Actions ─────────────────────────────────────────────
+async function respond(id, status) {
+  try {
+    await apiCall(`/announcements/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status })
+    });
+    alert("Response recorded");
+    loadAnnouncements();
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+
+function showReasonForm(id) {
+  $(`#reason-form-${id}`).classList.add('show');
+}
+
+async function submitSpecial(id) {
+  const textarea = $(`#reason-text-${id}`);
+  const reason = textarea?.value.trim();
+
+  if (!reason) {
+    alert("Please write a reason");
+    return;
+  }
+
+  try {
+    await apiCall(`/announcements/${id}/request-special`, {
+      method: "POST",
+      body: JSON.stringify({ reason })
+    });
+    alert("Special request submitted successfully");
+    textarea.value = '';
+    $(`#reason-form-${id}`).classList.remove('show');
+    loadAnnouncements();
+  } catch (err) {
+    alert("Error submitting request: " + err.message);
+  }
+}
+
+// ── Init ────────────────────────────────────────────────
+$$('[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => showTab(btn.dataset.tab));
+});
+
+loadAnnouncements();
+</script>
+</body>
+</html>
